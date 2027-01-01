@@ -1,0 +1,24 @@
+{
+  "name": "orbital-hands",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Chemistry you can hold, by webcam or mouse: orbitals, coordination geometry, crystal lattices, symmetry and a small lab",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "node tools/copy-mediapipe.mjs && vite --port 5210 --strictPort",
+    "build": "node tools/copy-mediapipe.mjs && vite build --base ./",
+    "test": "node test/orbitals.test.mjs && node test/surface.test.mjs && node test/gestures.test.mjs && node test/ligandfield.test.mjs && node test/lattice.test.mjs && node test/symmetry.test.mjs && node test/solution.test.mjs && node test/instruments.test.mjs && node test/compound.test.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/waldner-23/orbital-hands.git"
+  },
+  "dependencies": {
+    "@mediapipe/tasks-vision": "1.5.0",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "vite": "^8.3.8"
+  }
+}

@@ -1,0 +1,81 @@
+:root { --ground:#dce5e4; --ink:#14282b; --soft:#4d6265; --line:#a9bab9; --plus:#d2502a; --minus:#1c5f86; --sheet:#eef3f2; }
+* { box-sizing:border-box }
+html,body { margin:0; height:100%; overflow:hidden; background:var(--ground); color:var(--ink); font:15px/1.4 "Avenir Next",Avenir,"Segoe UI",sans-serif }
+#scene,#hands { position:fixed; inset:0; width:100%; height:100%; display:block }
+#scene { touch-action:none; cursor:grab } #scene.held { cursor:grabbing } #hands { pointer-events:none }
+header { position:fixed; top:24px; left:28px; right:28px; display:flex; justify-content:space-between; align-items:flex-start; gap:24px; pointer-events:none }
+h1 { font-size:34px; line-height:1.1; font-weight:600; margin:0 0 6px; letter-spacing:-.01em }
+#why { margin:0; max-width:44ch; color:var(--soft); font-size:16px }
+button { font:inherit; color:inherit; background:none; border:1px solid var(--line); border-radius:6px; padding:7px 12px; cursor:pointer; pointer-events:auto }
+button:hover { border-color:var(--ink) }
+button[aria-pressed=true] { background:var(--ink); border-color:var(--ink); color:var(--sheet) }
+:focus-visible { outline:2px solid var(--minus); outline-offset:2px }
+#camera { background:var(--ink); color:var(--sheet); border-color:var(--ink); white-space:nowrap; padding:10px 16px }
+#status { position:fixed; top:72px; right:28px; margin:0; max-width:34ch; text-align:right; color:var(--soft) }
+#record { position:fixed; right:28px; top:24px; margin-right:160px; display:flex; gap:6px } #record[hidden] { display:none } #record button { background:var(--sheet) }
+#coach { position:fixed; left:50%; top:90px; transform:translateX(-50%); margin:0; padding:14px 24px; background:var(--ink); color:var(--sheet); font-size:26px; font-weight:600; border-radius:6px; text-align:center }
+#views { display:flex; flex-direction:column; align-items:flex-start; gap:6px; margin-top:16px }
+#deck { position:fixed; left:0; right:0; bottom:0; display:grid; grid-template-columns:minmax(200px,250px) minmax(0,1fr) minmax(200px,250px); gap:32px; padding:16px 28px 20px; background:var(--sheet); border-top:1px solid var(--line) }
+fieldset { border:0; padding:0; margin:0; min-width:0 } legend { padding:0; margin-bottom:8px; font-weight:600 }
+.kinds,.acts,#presets { display:flex; flex-wrap:wrap; gap:6px } .acts { margin-top:8px }
+.kinds button { padding:6px 10px } .acts button,#presets button { border-color:transparent; padding:5px 8px; color:var(--soft); text-decoration:underline; text-underline-offset:3px; text-decoration-color:var(--line) }
+.acts button:hover,#presets button:hover { color:var(--ink) } .acts button:first-child,#presets button:first-child { margin-left:-8px }
+.read { display:flex; justify-content:space-between; color:var(--soft) } .read b { color:var(--ink); font-variant-numeric:tabular-nums; font-weight:600 }
+.curve { position:relative; height:92px; margin:4px 0 } #curve { width:100%; height:100%; display:block }
+#dist { position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:ew-resize } .curve:focus-within { outline:2px solid var(--minus); outline-offset:3px }
+#levels { position:fixed; right:28px; top:max(84px, calc((100vh - var(--deck, 180px)) / 2 - 150px)); width:170px; pointer-events:none } #mo { width:170px; height:170px; display:block }
+#levels p { margin:6px 0 0; font-size:13px; color:var(--soft) }
+#help { width:230px; font-size:14px; margin-top:24px } #help dl { margin:6px 0 0 } #help dt { margin-top:8px } #help dd { margin:0; color:var(--soft) }
+body:not([data-topic=overlap]) .overlap, body:not([data-topic=coordination]) .coordination, body:not([data-topic=lattice]) .lattice, body:not([data-topic=symmetry]) .symmetry, body:not([data-topic=lab]) .lab, body[data-topic=lab] .orbs, body:not([data-place=titration]) .at-titration, body:not([data-place=solutions]) .at-solutions, body:not([data-place=instruments]) .at-instruments, body[data-place=instruments]:not([data-tool]) #closeBox, body[data-place=instruments][data-tool=""] #closeBox { display:none !important }
+#topics { display:flex; gap:6px; margin:0 0 18px -10px } #topics button { border:0; border-radius:0; padding:4px 10px; color:var(--soft) } #topics button[aria-pressed=true] { background:none; color:var(--ink); box-shadow:inset 0 -2px var(--ink) }
+#zoom { position:fixed; right:28px; bottom:calc(var(--deck) + 14px); display:flex; gap:6px } #zoom #in,#zoom #out { width:38px; padding:5px 0; font-size:19px; line-height:1.3 }
+.axis { position:fixed; left:0; top:0; color:var(--soft); font-style:italic; pointer-events:none }
+[data-topic=coordination] #deck { grid-template-columns:minmax(0,1.5fr) minmax(220px,1fr) minmax(200px,1fr) }
+#dcount { width:100%; accent-color:var(--ink); margin:2px 0 8px } #spinText { margin:8px 0 0; color:var(--soft); font-size:14px; min-height:2.8em } #dn { font-size:18px; margin-left:4px }
+#split { position:fixed; right:28px; top:84px; width:210px } #split p { margin:4px 0 0; font-size:13px; color:var(--soft) }
+#dlevels { position:relative; height:min(330px, calc(100vh - var(--deck) - 220px)) } #dlevels::before { content:""; position:absolute; left:0; right:0; top:var(--free); border-top:1px dashed var(--line) }
+#dlevels button { position:absolute; height:44px; border:0; border-radius:4px; padding:0 3px; display:grid; grid-template-rows:22px 3px 17px; text-align:center; font-size:13px; line-height:17px; color:var(--soft); white-space:nowrap }
+#dlevels i { font-style:normal; font-size:17px; line-height:22px; letter-spacing:-.08em; color:var(--ink) } #dlevels u { background:var(--ink) } #dlevels button:hover { color:var(--ink) }
+#dlevels button[aria-pressed=true] { background:none; color:var(--plus); font-weight:600 } #dlevels button[aria-pressed=true] u { background:var(--plus) }
+[data-topic=lattice] #why { max-width:29ch } [data-topic=lattice] #deck { grid-template-columns:minmax(0,2fr) minmax(220px,1fr) minmax(170px,.8fr) } .acts button[aria-pressed=true] { background:none; color:var(--ink); font-weight:600; text-decoration-color:var(--ink) } button:disabled { opacity:.45; cursor:default }
+#numbers { position:fixed; right:28px; top:92px; width:190px } #numbers dl { margin:0 } #numbers dt { color:var(--soft); font-size:14px } #numbers dd { margin:0 0 10px } #numbers b { font-size:19px; font-weight:600; font-variant-numeric:tabular-nums; display:block; line-height:1.3 } #numbers dd span { display:block; font-size:13px; color:var(--soft) }
+.key { display:flex; align-items:center; gap:6px; margin:0 } .key[hidden] { display:none } .key i { width:13px; height:13px; border-radius:50%; margin-left:8px } .key > i:first-child { margin-left:0 } #layerC { display:flex; align-items:center; gap:6px }
+.gold { background:#e8b23a } .blue { background:var(--minus) } .red { background:var(--plus) }
+[data-topic=symmetry] #why { max-width:29ch } [data-topic=symmetry] .acts { flex-direction:column; align-items:flex-start; gap:0 } [data-topic=symmetry] .acts button { margin-left:-8px } [data-topic=symmetry] #deck { grid-template-columns:minmax(0,1.3fr) minmax(190px,.8fr) minmax(280px,1.3fr) } sub { font-size:.68em; line-height:0 }
+#steps { margin:0; min-height:142px; align-content:start; display:grid; grid-template-columns:auto 1fr; gap:1px 14px; font-size:14px; line-height:1.35 } #steps dt { color:var(--soft) } #steps dd { margin:0 } #steps b { font-weight:600; font-size:16px }
+#groupBox { position:fixed; right:28px; top:84px; width:220px } #pg { margin:0; font-size:44px; line-height:1.1; font-weight:600 } #pgNote { margin:4px 0 14px; font-size:13px; color:var(--soft) }
+#ops { display:grid; gap:2px; margin:0 -8px } #ops button { display:grid; grid-template-columns:32px 1fr auto; align-items:baseline; gap:6px; border:0; border-radius:4px; padding:5px 8px; text-align:left; font-size:14px } #ops button b { font-weight:600; font-size:16px } #ops button i { font-style:normal; color:var(--soft); font-size:13px } #ops button:hover { background:var(--sheet) } #ops button[aria-pressed=true] { background:var(--ink) } #ops button[aria-pressed=true] i { color:var(--line) }
+.tag { position:fixed; left:0; top:0; font-size:13px; font-weight:600; pointer-events:none; color:var(--ink) } .tag[data-dark=true] { color:#fff } #left, #groupBox, #deck, #zoom { z-index:1 }
+/* Laboratory */
+#places { display:flex; gap:6px; margin-top:16px } [data-topic=lab] #why { max-width:36ch; min-height:4.2em } [data-topic=lab] #deck { grid-template-columns:minmax(0,1.2fr) minmax(0,1.1fr) minmax(0,1fr) } [data-topic=lab]:not([data-place=titration]) #deck { grid-template-columns:auto auto; justify-content:start; gap:64px }
+[data-topic=lab] .acts button { white-space:nowrap } legend.more { margin-top:12px } #phcurve { width:100%; height:112px; display:block }
+#closeBox { position:fixed; right:28px; top:84px; width:170px } #closeup { width:170px; height:200px; display:block; background:var(--sheet); border-radius:6px } #closeBox p { margin:6px 0 10px; font-size:13px; color:var(--soft) }
+#closeBox dl { margin:0; display:grid; grid-template-columns:auto 1fr; gap:2px 12px; align-items:baseline } #closeBox dt { color:var(--soft); font-size:14px } #closeBox dd { margin:0; text-align:right; font-weight:600; font-variant-numeric:tabular-nums; white-space:nowrap }
+[data-topic=lab] #zoom button:not([aria-pressed=true]) { background:var(--ground) }
+.name { position:fixed; left:0; top:0; font-size:13px; font-weight:600; color:var(--ink); pointer-events:none; white-space:nowrap }
+#sim { position:fixed; inset:0; z-index:5; background:var(--ground); display:grid; grid-template-rows:auto 1fr } #sim > div { display:flex; gap:20px; align-items:center; padding:10px 28px } #sim iframe { width:100%; height:100%; border:0; background:#fff } #simClose { background:var(--ink); color:var(--sheet); border-color:var(--ink) } #sim a { color:var(--soft) }
+[data-place=instruments][data-tool]:not([data-tool=""]) #left > div[aria-live] { width:fit-content } @media (min-width:821px) { [data-place=instruments] #closeBox, [data-place=instruments] #closeup { width:250px } }
+/* Zoomed in, the model can pass behind the words: give them a backing. */
+/* Full screen: the scene gets the whole screen; title, readings, zoom and camera stay. No instructions. */
+.full #deck, .full #why, .full #views, .full #guided, .full #help, .full #hint, .full #closeText, .full #split p { display:none !important }
+#hint { display:none; margin:0; align-self:center; font-size:14px; color:var(--soft) }
+@media (hover:hover) and (min-width:821px) { .zoomed #hint { display:block } }
+[data-place=instruments][data-tool]:not([data-tool=""]) #left > div[aria-live], [data-place=instruments][data-tool]:not([data-tool=""]) #closeBox, .zoomed #hint, .zoomed #left, .zoomed #split, .zoomed #numbers, .zoomed #groupBox, .zoomed #closeBox, .zoomed #levels { background:color-mix(in srgb, var(--ground) 88%, transparent); box-shadow:0 0 0 10px color-mix(in srgb, var(--ground) 88%, transparent); border-radius:2px }
+[data-place=instruments][data-tool]:not([data-tool=""]) #left button:not([aria-pressed=true]), .zoomed #left button:not([aria-pressed=true]), .zoomed #zoom button:not([aria-pressed=true]) { background:var(--ground) }
+[hidden] { display:none !important }
+@media (max-width:820px) {
+  header { top:14px; left:16px; right:16px } h1 { font-size:24px } #why { font-size:14px } #levels,#help { display:none } #topics { margin-bottom:10px } #zoom { right:16px }
+  [data-topic=coordination] #deck { grid-template-columns:1fr } #split { right:16px; top:auto; bottom:calc(var(--deck) + 56px); width:150px } #split p { display:none } #dlevels { height:210px } [data-topic=coordination] .kinds button { padding:4px 8px; font-size:14px } #spinText { min-height:0 }
+  [data-topic=lattice] #why { max-width:none } [data-topic=lattice] #deck { grid-template-columns:1fr 1fr } [data-topic=lattice] #deck fieldset:has(#crystals) { grid-column:1/-1 } [data-topic=lattice] .kinds button { padding:4px 8px; font-size:14px } #numbers { right:16px; top:auto; bottom:calc(var(--deck) + 60px); width:auto; text-align:right } #numbers dd span, #numbers dl > :nth-child(n+7), #numbers p { display:none } #numbers dt { font-size:12px } #numbers dd { margin-bottom:4px } #numbers b { font-size:15px }
+  [data-topic=symmetry] #why { max-width:none; min-height:2.8em } [data-topic=symmetry] #deck { grid-template-columns:1fr } #deck fieldset:has(#steps) { display:none } [data-topic=symmetry] .kinds button { padding:4px 8px; font-size:14px } #groupBox { right:12px; top:auto; bottom:calc(var(--deck) + 56px); width:auto } #groupBox #pgNote, #ops span { display:none } #pg { font-size:28px; text-align:right } #ops button { grid-template-columns:auto auto; padding:3px 8px; min-height:30px }
+  [data-topic=lab] #why { min-height:3em } #places { margin-top:8px } #places button { padding:5px 9px } [data-topic=lab] #deck, [data-topic=lab]:not([data-place=titration]) #deck { grid-template-columns:1fr; gap:8px } [data-topic=lab] .kinds button { padding:4px 8px; font-size:14px } #phcurve { height:64px } legend { margin-bottom:4px } #closeBox { right:auto; left:16px; top:auto; bottom:calc(var(--deck) + 12px); width:auto; background:var(--ground) } #deck .at-titration:has(#phcurve) { display:none } [data-topic=lab] #deck .kinds, [data-topic=lab] #deck .acts { flex-wrap:nowrap; overflow-x:auto } [data-topic=lab] #deck button { white-space:nowrap; flex:none } legend.more { margin-top:6px } #closeup, #closeText { display:none } .name { display:none } #topics { flex-wrap:wrap }
+  #views { flex-direction:row; flex-wrap:wrap; margin-top:10px } header { flex-wrap:wrap-reverse; gap:8px } #views button { padding:5px 9px }
+  #deck { grid-template-columns:1fr 1fr; gap:10px 16px; padding:12px 16px } #plot { grid-column:1/-1; grid-row:1 } .curve { height:64px } .kinds button { padding:5px 8px }
+  #status { top:auto; bottom:calc(50% - 20px); right:16px; left:16px; text-align:center; max-width:none }
+}
+
+/* The box to type a compound in */
+.ask { display:flex; gap:6px; max-width:380px } .ask input { flex:1; min-width:0; font:inherit; font-size:16px; color:var(--ink); background:var(--ground); border:1px solid var(--line); border-radius:6px; padding:6px 10px } .ask input:focus { border-color:var(--ink) } .ask input::placeholder { color:var(--soft); opacity:1 }
+.said { margin:6px 0 0; font-size:13px; line-height:1.4; color:var(--soft); max-width:60ch; overflow-wrap:anywhere } .said.bad { color:var(--plus) }
+.axis[hidden], .tag[hidden] { display:none }
+@media (max-width:820px) { [data-topic=coordination] #deck .kinds, [data-topic=symmetry] #deck #molecules { flex-wrap:nowrap; overflow-x:auto } [data-topic=coordination] #deck button, #molecules button { white-space:nowrap; flex:none } .ask { max-width:none } [data-topic=coordination] .said.plain { display:none } [data-topic=symmetry] #deck { gap:8px } [data-topic=symmetry] #deck .acts { flex-direction:row; margin-top:2px } }

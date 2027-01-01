@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Blocks MediaPipe's usage statistics (odml.pa.googleapis.com). Only the hand model file may be fetched from outside. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; worker-src 'self' blob:; connect-src 'self' https://storage.googleapis.com/mediapipe-models/ https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/name/; frame-src https://virtual-instrument-lab.pages.dev">
+<title>Orbital Hands</title>
+<link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+<canvas id="scene" aria-label="3D model. Drag a part to move it, drag the background to turn the view, scroll to zoom."></canvas>
+<canvas id="hands" aria-hidden="true"></canvas>
+
+<header>
+  <div id="left">
+    <nav id="topics" aria-label="Topic"><button type="button" data-open="overlap">Orbital overlap</button><button type="button" data-open="coordination">Coordination geometry</button><button type="button" data-open="lattice">Crystal lattices</button><button type="button" data-open="symmetry">Symmetry elements</button><button type="button" data-open="lab">Laboratory</button></nav>
+    <div aria-live="polite"><h1 id="title"></h1><p id="why"></p></div>
+    <div id="views" class="overlap" role="group" aria-label="What to show">
+  <button type="button" data-view="orbitals">Orbitals</button>
+  <button type="button" data-view="overlap">Where they overlap</button>
+  <button type="button" data-view="combined">Combined</button>
+</div>
+    <div id="places" class="lab" role="group" aria-label="Where on the bench"></div>
+    <aside id="help" hidden><b>With your hands</b>
+  <dl><dt>Thumb and index pinch</dt><dd class="overlap">hold the orbital that’s lit up: move it, turn your wrist to turn it. Either hand can take either one.</dd><dd class="coordination">hold the ligand that’s lit up: bend it, push it in or pull it off</dd><dd class="lattice">take out the atom that’s lit up and see which atoms it touches</dd><dd class="symmetry">take the atom that’s lit up and carry out the operation: turn it around the axis, or pull it through the plane or center</dd><dd class="lab">pick up what’s lit up. Bring it over a glass and it pours: closer is faster, and tipping your wrist helps. Turn the red tap; swirl the flask with your other hand. Vials and cuvettes go into their instrument. Let go to put it back.</dd>
+  <dt>Thumb and middle tap</dt><dd class="overlap">flip its sign</dd><dd class="coordination">show the next d orbital</dd><dd class="lattice">switch between balls, real size and cut</dd><dd class="symmetry">go to the next symmetry element</dd><dd class="lab">one drop from the buret, or close it if it’s open; on the water bottle, one drop of water; on a vial, put it in or take it out; on an instrument, open its simulator</dd><dt>Swipe an open hand left or right</dt><dd class="lab">walk along the bench, or slide the view once you’re zoomed in</dd><dd class="orbs">slide the view, once you’re zoomed in</dd><dt>One fist</dt><dd>turn the view</dd><dt>Two fists</dt><dd>pull apart to zoom in, push together to zoom out, move both to slide the view</dd><dt>All five fingertips together</dt><dd>then open your hand to zoom in, or keep them together to zoom out</dd></dl></aside>
+  </div>
+  <button id="camera" type="button">Use my hands</button>
+</header>
+<p id="status" role="status" hidden></p>
+<div id="record" hidden><button type="button" id="wrong">That went wrong</button><button type="button" id="guided">Record my gestures</button></div>
+<p id="coach" role="status" hidden></p>
+
+<div id="zoom" role="group" aria-label="Zoom"><p id="hint">Arrow keys slide, right-drag turns</p><button type="button" id="reset" hidden>Reset view</button><button type="button" id="out" aria-label="Zoom out">−</button><button type="button" id="in" aria-label="Zoom in">+</button><button type="button" id="full" aria-pressed="false" title="Full screen (F)">Full screen</button></div>
+
+<section id="deck">
+  <fieldset class="pick overlap" data-side="0"><legend>Left orbital</legend><div class="kinds"></div>
+    <div class="acts"><button type="button" data-act="flip">Flip sign</button><button type="button" data-act="turn">Turn 45°</button></div></fieldset>
+  <div id="plot" class="overlap">
+    <div class="read"><span>Overlap <b id="S"></b></span><span>Distance <b id="R"></b></span></div>
+    <div class="curve"><canvas id="curve" aria-hidden="true"></canvas><input id="dist" type="range" min="0" max="12" step="0.05" aria-label="Distance between the nuclei"></div>
+    <div id="presets" role="group" aria-label="Try an arrangement"></div>
+  </div>
+  <fieldset class="pick overlap" data-side="1"><legend>Right orbital</legend><div class="kinds"></div>
+    <div class="acts"><button type="button" data-act="flip">Flip sign</button><button type="button" data-act="turn">Turn 45°</button></div></fieldset>
+  <fieldset class="coordination"><legend>Your compound</legend><form class="ask" id="askMetal"><input type="text" aria-label="Metal complex, by formula or name" placeholder="[Fe(CN)6]4- or cisplatin" maxlength="80" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="submit">Show</button></form><p class="said plain" role="status">Up to six bonds to one metal. Its shape and spin are the usual ones, worked out by rules.</p><legend class="more">Or a shape</legend><div id="shapes" class="kinds"></div></fieldset>
+  <fieldset class="coordination"><legend>d electrons <output id="dn"></output></legend>
+    <input id="dcount" type="range" min="0" max="10" step="1" aria-label="Number of d electrons"><div id="spins" class="kinds"></div><p id="spinText"></p></fieldset>
+  <fieldset class="coordination"><legend>Ligands</legend><div id="ligs" class="kinds"></div></fieldset>
+  <fieldset class="lattice"><legend>Structure</legend><div id="crystals" class="kinds"></div></fieldset>
+  <fieldset class="lattice"><legend>Show atoms as</legend><div id="styles" class="kinds"></div><div class="acts"><button type="button" id="layers">Color the layers</button><button type="button" id="putBack" hidden>Put the atom back</button></div></fieldset>
+  <fieldset class="lattice"><legend>Cells</legend><div id="cells" class="kinds"></div></fieldset>
+  <fieldset class="symmetry"><legend>Your compound</legend><form class="ask" id="askMolecule"><input type="text" aria-label="Compound, by formula or name" placeholder="PF5, naphthalene or [Co(en)3]3+" maxlength="80" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="submit">Show</button></form><p class="said plain" role="status">What isn’t worked out here is looked up in PubChem, which then sees what you typed.</p><legend class="more">Or one of these</legend><div id="molecules" class="kinds"></div></fieldset>
+  <fieldset class="symmetry"><legend>Operation</legend><div class="kinds"><button type="button" id="perform">Do it for me</button></div><div class="acts"><button type="button" id="showAll">Show every element</button><button type="button" id="numberAtoms">Number the atoms</button></div></fieldset>
+  <fieldset class="symmetry"><legend>Finding the point group</legend><dl id="steps"></dl></fieldset>
+  <fieldset class="lab at-titration"><legend>In the flask, unknown strength</legend><div id="samples" class="kinds"></div><legend class="more">Indicator</legend><div id="inds" class="kinds"></div></fieldset>
+  <fieldset class="lab at-titration"><legend>pH as you add</legend><canvas id="phcurve" role="img" aria-label="pH against milliliters added"></canvas><div class="acts"><button type="button" id="wholeCurve">Show the whole curve</button></div></fieldset>
+  <fieldset class="lab at-titration"><legend>Buret</legend><div class="kinds"><button type="button" id="turnTap">Open the tap</button><button type="button" id="oneMl">1 mL</button><button type="button" id="oneDrop">One drop</button><button type="button" id="checkIt">Check my result</button></div><div class="acts"><button type="button" id="stirrer">Magnetic stirrer</button><button type="button" id="refill">Start again, new sample</button></div></fieldset>
+  <fieldset class="lab at-solutions"><legend>What to dissolve</legend><div id="solids" class="kinds"></div></fieldset>
+  <fieldset class="lab at-solutions"><legend>Stuck?</legend><div class="kinds"><button type="button" id="doStep">Do this step for me</button></div><div class="acts"><button type="button" id="restart">Start again</button></div></fieldset>
+  <fieldset class="lab at-instruments"><legend>Walk up to</legend><div id="tools" class="kinds"></div></fieldset>
+  <fieldset class="lab at-instruments" id="useIt" hidden><legend>Put in or take out</legend><div class="kinds" id="loads"></div><div class="acts"><button type="button" id="light" hidden></button><button type="button" id="cleanUp">Start again</button><button type="button" id="openSim"></button></div></fieldset>
+</section>
+
+<aside id="split" class="coordination"><div id="dlevels" role="group" aria-label="d orbital energies. Choose one to show it."></div><p>Energy, up is higher. Dashed line: the metal with no ligands. Pick a level to see its orbital.</p></aside>
+<aside id="numbers" class="lattice">
+  <dl><dt>In one cell</dt><dd><b id="cCount"></b><span id="cSum"></span></dd><dt>Each one touches</dt><dd><b id="cNear"></b></dd><dt>Space filled</dt><dd><b id="cPack"></b></dd><dt>Cell edge</dt><dd><b id="cEdge"></b></dd>
+  <div id="cRatioRow"><dt>Radius ratio</dt><dd><b id="cRatio"></b><span>4 neighbors fit above 0.23, 6 above 0.41, 8 above 0.73</span></dd></div></dl>
+  <p id="ionKey" class="key"><i class="gold"></i><span id="ion0"></span><i class="blue"></i><span id="ion1"></span></p>
+  <p id="layerKey" class="key"><i class="gold"></i>A<i class="blue"></i>B<span id="layerC"><i class="red"></i>C</span></p>
+</aside>
+<aside id="groupBox" class="symmetry"><p id="pg" aria-label="Point group"></p><p id="pgNote"></p><div id="ops" role="group" aria-label="Symmetry elements. Choose one to use it."></div></aside>
+<aside id="closeBox" class="lab"><canvas id="closeup" aria-hidden="true"></canvas><p id="closeText"></p>
+  <dl class="at-titration"><dt>Added</dt><dd id="vRead"></dd><dt>pH</dt><dd id="pRead"></dd></dl>
+  <dl class="at-solutions"><dt>Solid</dt><dd id="gRead"></dd><dt>Stock</dt><dd id="aRead"></dd><dt>Diluted</dt><dd id="fRead"></dd></dl>
+  <dl class="at-instruments" id="toolRead"><dt></dt><dd></dd><dt></dt><dd></dd><dt></dt><dd></dd><dt></dt><dd></dd><dt></dt><dd></dd></dl></aside>
+<section id="sim" aria-label="Instrument simulator" hidden><div><button type="button" id="simClose">Back to the lab</button><a id="simTab" target="_blank" rel="noopener">Open in its own tab</a></div><iframe id="simFrame"></iframe></section>
+<aside id="levels" class="overlap"><canvas id="mo" aria-hidden="true"></canvas><p id="moText"></p></aside>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
